@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>名刺 — 内川 天 / Ten Uchikawa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ---------- Design tokens ---------- */
+  :root{
+    /* golden ratio */
+    --phi: 1.6180339887;
+
+    /* card size — 89mm × 55mm → exact φ */
+    --card-w: 89mm;
+    --card-h: 55mm;
+
+    /* golden-ratio internal rhythm (unit = 1mm) */
+    --pad:      4mm;         /* outer padding */
+    --pad-mini: 2.5mm;
+
+    /* palette */
+    --paper:     #f4efe3;   /* warm cream */
+    --paper-2:   #ece6d6;
+    --ink:       #1a1d24;   /* body */
+    --ink-mute:  #5a6271;
+    --rule:      #c9c1ad;
+
+    /* brand */
+    --brand:     #2a7fb8;   /* logo blue */
+    --brand-2:   #1e6193;
+
+    /* syntax — calm, print-friendly */
+    --syn-comment: #7d8494;
+    --syn-keyword: #6a4aa4;  /* muted purple */
+    --syn-type:    #0f6b8a;  /* teal-blue */
+    --syn-prop:    #1a1d24;  /* default ink */
+    --syn-string:  #7a5a18;  /* warm amber-brown (high contrast on cream) */
+    --syn-punct:   #5a6271;
+    --syn-jsdoc:   #b78a2a;  /* amber — JSDoc @tags */
+
+    /* editor chrome accents */
+    --gutter:      #a49d89;
+    --active:      #d6a84a;  /* active-line amber rule */
+    --lint:        #2a7fb8;  /* lint squiggle — brand blue */
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% 40%, #efe7d4 0%, #e6dec8 55%, #d9d0b7 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:48px 24px;
+  }
+
+  /* ---------- Stage (both sides side-by-side) ---------- */
+  .stage{
+    display:flex;
+    gap: calc(var(--card-w) / var(--phi) / 6); /* golden gap */
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:flex-start;
+  }
+
+  .label{
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-mute);
+    margin: 0 2px 10px;
+    font-weight:500;
+  }
+
+  /* ---------- Card base ---------- */
+  .card{
+    width:var(--card-w);
+    height:var(--card-h);
+    background:var(--paper);
+    position:relative;
+    overflow:hidden;
+    border-radius:1.2mm;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.6) inset,
+      0 0 0 .25mm rgba(0,0,0,.04),
+      0 18px 40px -18px rgba(30,25,15,.28),
+      0 2px 6px rgba(30,25,15,.10);
+    /* subtle paper texture */
+    background-image:
+      radial-gradient(rgba(0,0,0,.018) 1px, transparent 1px),
+      radial-gradient(rgba(255,255,255,.35) 1px, transparent 1px);
+    background-size: 3px 3px, 5px 5px;
+    background-position: 0 0, 1px 2px;
+  }
+
+  /* =========================================================
+     FRONT — the code. no window chrome, but editor affordances:
+       line numbers, lint squiggle, active-line rules, cursor.
+     ========================================================= */
+  .front{
+    display:grid;
+    grid-template-columns: 1fr;
+    padding: calc(var(--pad) - 0.5mm) var(--pad);
+    align-content:center;
+  }
+
+  .editor{
+    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size: 2.15mm;
+    line-height: 1.55;
+    font-weight: 500;
+    letter-spacing: .002em;
+  }
+
+  .line{
+    display:grid;
+    grid-template-columns: 4.5mm 1fr;
+    column-gap: 2mm;
+    align-items:baseline;
+    position:relative;
+  }
+  .ln{
+    color: var(--gutter);
+    text-align:right;
+    font-variant-numeric: tabular-nums;
+    user-select:none;
+    font-weight:400;
+  }
+  .lc{
+    white-space:pre;
+    color: var(--ink);
+  }
+
+  /* syntax */
+  .c  { color: var(--syn-comment); font-style: italic; font-weight: 400; }
+  .cj { color: var(--syn-jsdoc);   font-style: italic; font-weight: 600; }
+  .k  { color: var(--syn-keyword); font-weight: 600; }
+  .t  { color: var(--syn-type);    font-weight: 600; }
+  .p  { color: var(--syn-prop); }
+  .s  { color: var(--syn-string); }
+  .n  { color: var(--syn-string); }
+  .o  { color: var(--syn-punct); }
+  .b  { color: var(--brand); font-weight:600; }
+
+  /* lint squiggle (wavy underline) */
+  .squiggle{
+    text-decoration: underline wavy var(--lint);
+    text-decoration-thickness: 0.18mm;
+    text-underline-offset: 0.45mm;
+  }
+
+  /* active line — amber rules bracketing the cursor row */
+  .line.active::before,
+  .line.active::after{
+    content:"";
+    position:absolute;
+    left: 6.5mm;  /* begin after the gutter */
+    right: 0;
+    height: 0.12mm;
+    background: var(--active);
+    opacity:.85;
+  }
+  .line.active::before{ top: 0; }
+  .line.active::after { bottom: 0; }
+  .line.active .ln{
+    color: var(--active);
+    opacity: 1;
+    font-weight:600;
+  }
+
+  /* blinking caret */
+  .caret{
+    display:inline-block;
+    width: 0.35mm;
+    height: 1.05em;
+    background: var(--ink);
+    vertical-align: -0.18em;
+    margin-left: -0.05mm;
+    animation: blink 1.05s steps(2) infinite;
+  }
+  @keyframes blink{
+    50%{ opacity: 0; }
+  }
+
+  /* tiny corner brand — keeps the card identifiable */
+  .front .corner{
+    position:absolute;
+    right: 3mm; bottom: 2.6mm;
+    display:flex; align-items:center; gap:1.4mm;
+    font-family:"JetBrains Mono",monospace;
+    font-size:1.5mm;
+    letter-spacing:.28em;
+    color: var(--ink-mute);
+    text-transform:uppercase;
+    opacity:.8;
+  }
+  .front .corner img{ width: 3mm; height:3mm; }
+
+  /* =========================================================
+     BACK — formal Japanese side.
+     Golden-ratio split: name block ≈ φ-major, identity row φ-minor.
+     ========================================================= */
+  .back{
+    padding: var(--pad);
+    display:grid;
+    grid-template-rows: 1fr auto;
+    gap: calc(var(--pad) / var(--phi));
+  }
+
+  .back-top{
+    display:grid;
+    grid-template-columns: auto 1fr;
+    gap: calc(var(--pad) * 1.1);
+    align-items:center;
+  }
+  .logo-wrap{
+    width: calc(var(--card-h) / var(--phi) / 1.35); /* φ-derived */
+    aspect-ratio: 1 / 1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .logo-wrap img{ width:100%; height:100%; object-fit:contain; }
+
+  .name-ja{
+    font-family:"Noto Serif JP", serif;
+    font-weight: 500;
+    font-size: 8.2mm;
+    letter-spacing: .14em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .name-en{
+    margin-top: 1.6mm;
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    font-size: 2.4mm;
+    letter-spacing: .28em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .role{
+    margin-top: 2.4mm;
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    font-size: 2mm;
+    letter-spacing: .22em;
+    color: var(--ink);
+    text-transform: uppercase;
+    display:flex; align-items:center; gap: 2mm;
+  }
+  .role::before{
+    content:"";
+    width: 5mm; height: .35mm;
+    background: var(--brand);
+    display:inline-block;
+  }
+
+  .back-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-top: .2mm solid var(--rule);
+    padding-top: 2mm;
+  }
+  .company{
+    font-family:"Noto Sans JP", sans-serif;
+    font-weight:400;
+    font-size: 2.4mm;
+    letter-spacing:.14em;
+    color: var(--ink);
+  }
+  .company small{
+    display:block;
+    font-family:"JetBrains Mono", monospace;
+    font-size:1.7mm;
+    letter-spacing:.28em;
+    color:var(--ink-mute);
+    margin-top:.8mm;
+    text-transform:uppercase;
+    font-weight:500;
+  }
+  .meta{
+    font-family:"JetBrains Mono", monospace;
+    font-size: 1.7mm;
+    letter-spacing:.16em;
+    color: var(--ink-mute);
+    text-align:right;
+    line-height:1.5;
+  }
+  .meta b{ color: var(--ink); font-weight:500; }
+
+  /* ---------- Responsive + print ---------- */
+  @media (max-width: 720px){
+    .stage{ flex-direction:column; align-items:center; }
+  }
+
+  @media print{
+    @page{ size: 89mm 55mm; margin: 0; }
+    html, body{ background:#fff; padding:0; }
+    .stage{ gap:0; display:block; }
+    .label{ display:none; }
+    .card{ box-shadow:none; border-radius:0; page-break-after: always; }
+    .card:last-child{ page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+  <main class="stage">
+
+    <!-- ========== FRONT — Identity ========== -->
+    <section>
+      <div class="label">Front — Identity</div>
+      <article class="card back" aria-label="business card front">
+
+        <div class="back-top">
+          <div class="logo-wrap"><img src="logo.png" alt="tenhoh logo" /></div>
+          <div>
+            <div class="name-ja">内川&nbsp;天</div>
+            <div class="name-en">Ten Uchikawa</div>
+            <div class="role">CEO&nbsp;&nbsp;/&nbsp;&nbsp;Software Engineer</div>
+          </div>
+        </div>
+
+        <div class="back-bottom">
+          <div class="company">
+            テンホー合同会社
+            <small>TENHOH&nbsp;LLC.</small>
+          </div>
+          <div class="meta">
+            <b>ten@tenhoh.net</b><br/>
+            tenhoh.net
+          </div>
+        </div>
+
+      </article>
+    </section>
+
+    <!-- ========== BACK — Code ========== -->
+    <section>
+      <div class="label">Back — Code</div>
+      <article class="card front" aria-label="business card back">
+
+        <div class="editor" role="img" aria-label="tenhoh.ts — Human interface">
+
+          <div class="line"><span class="ln">1</span><span class="lc"><span class="c">/**</span></span></div>
+          <div class="line"><span class="ln">2</span><span class="lc"><span class="c"> * </span><span class="cj">@description</span><span class="c"> 代表・内川 天のコア・アイデンティティ</span></span></div>
+          <div class="line"><span class="ln">3</span><span class="lc"><span class="c"> * </span><span class="cj">@version</span><span class="c"> </span><span class="n">1.0.0</span></span></div>
+          <div class="line"><span class="ln">4</span><span class="lc"><span class="c"> * </span><span class="cj">@lint-status</span><span class="c"> </span><span class="s">"All checks passed"</span></span></div>
+          <div class="line"><span class="ln">5</span><span class="lc"><span class="c"> */</span></span></div>
+          <div class="line"><span class="ln">6</span><span class="lc"><span class="k">interface</span> <span class="t">Human</span> <span class="o">{</span></span></div>
+          <div class="line"><span class="ln">7</span><span class="lc">  <span class="k">readonly</span> <span class="p">name</span><span class="o">:</span> <span class="s">"<span class="squiggle">Ten Uchikawa</span>"</span><span class="o">;</span></span></div>
+          <div class="line"><span class="ln">8</span><span class="lc">  <span class="p">title</span><span class="o">:</span> <span class="s">"CEO"</span> <span class="o">|</span> <span class="s">"Software Engineer"</span><span class="o">;</span></span></div>
+          <div class="line"><span class="ln">9</span><span class="lc">  <span class="p">motto</span><span class="o">:</span> <span class="s">"Code. Coffee. Repeat."</span><span class="o">;</span></span></div>
+          <div class="line"><span class="ln">10</span><span class="lc">  <span class="p">status</span><span class="o">:</span> <span class="s">"Optimizing..."</span><span class="o">;</span></span></div>
+          <div class="line active"><span class="ln">11</span><span class="lc">  <span class="caret" aria-hidden="true"></span></span></div>
+          <div class="line"><span class="ln">12</span><span class="lc"><span class="o">}</span></span></div>
+
+        </div>
+
+        <div class="corner" aria-hidden="true">
+          <img src="logo.png" alt="" /> tenhoh.ts
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+</body>
+</html>
